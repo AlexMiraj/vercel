@@ -1,53 +1,56 @@
-# Deploy Vercel - Bolao Copa 2026
+# Bolao Copa 2026 - Deploy Railway
 
-## Como fazer deploy
-
-### Opcao 1: CLI (recomendado)
-
-```bash
-# Instalar Vercel CLI uma vez
-npm i -g vercel
-
-# Dentro desta pasta, rode:
-vercel
-```
-
-Siga o assistente. Na primeira vez ele pede login e cria o projeto.
-
-### Opcao 2: Dashboard
-
-1. Va ate https://vercel.com/new
-2. Importe esta pasta como projeto
-3. Framework: **Other**
-4. Build Command: (deixe vazio)
-5. Output Directory: (deixe vazio)
-6. Deploy
-
-### Opcao 3: Arrastar (mais facil)
-
-1. Va ate https://vercel.com/new?template=static
-2. Arraste a pasta `deploy-vercel/` inteira
-
-### Configurar env vars
-
-No dashboard Vercel, va em Settings > Environment Variables:
-
-```
-FIFA_API_URL = https://api-copa-production.up.railway.app/api/matches
-```
-
----
+Esta pasta contem uma versao pronta para publicar no Railway.
 
 ## Estrutura
 
-```
-index.html          → site
-src/                → CSS, JS, dados
-api/fifa-results.js → funcao Vercel que busca placares
-vercel.json         → config de rotas e build
+- `public/`: app estatico mantendo o mesmo padrao do `index.html` principal.
+- `server.js`: servidor Node que entrega o app e expoe `/api/fifa-results`.
+- `railway.toml`: configuracao de build/start para o Railway.
+- `.env.example`: variaveis usadas em producao.
+
+## Variaveis
+
+Configure no Railway:
+
+```env
+FIFA_API_URL=https://api-copa-production.up.railway.app/api/matches
 ```
 
-A funcao `api/fifa-results.js` serve como proxy para a API Railway,
-evitando problemas de CORS e normalizando placares para 90 minutos.
+O Railway injeta `PORT` automaticamente.
 
-O endpoint fica em: `https://seu-app.vercel.app/api/fifa-results`
+## Deploy
+
+1. Suba esta pasta para um repositorio GitHub ou configure o Railway para usar este diretorio como raiz do servico.
+2. Crie um novo projeto no Railway.
+3. Conecte o repositorio.
+4. Em `Root Directory`, use `deploy-railway` se o repositorio tiver o projeto completo.
+5. Confirme a variavel `FIFA_API_URL`.
+6. Faça deploy.
+
+## Rotas
+
+- `/`: abre o bolao.
+- `/api/fifa-results`: busca os resultados na Railway API e normaliza os placares dos 90 minutos.
+- `/health`: healthcheck usado pelo Railway.
+
+## Area administrativa
+
+A tela `Admin` fica disponivel no deploy do Railway. Use:
+
+```txt
+login: alexmira
+senha: alexcnpat
+```
+
+Na area `Resultados manuais`, cada jogo tem:
+
+- campos para informar o placar dos 90 minutos;
+- botao `Salvar`, que marca o jogo como correcao manual;
+- botao `Usar API`, que libera o jogo para voltar a ser atualizado automaticamente.
+
+Correcoes manuais ficam salvas no navegador e nao sao sobrescritas pela sincronizacao automatica da API.
+
+## Regra dos placares
+
+Somente placares dos 90 minutos entram na pontuacao. Se a API trouxer um jogo decidido em prorrogacao ou penaltis sem `home_regulation_score` e `away_regulation_score`, o servidor ignora esse jogo para nao pontuar com placar incorreto.
